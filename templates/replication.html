@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Replication{% endblock %}
+{% block heading %}Replication Status{% endblock %}
+{% block content %}
+<p class="muted">Each save to a record that exists in both databases is queued in the outbox (replication_log) and shipped to the other database. Only newer versions are applied, and same-version differences are logged as conflicts.</p>
+
+<h3>Outbox summary</h3>
+{% if summary.by_status %}
+<table>
+    <thead><tr><th>Status</th><th>Entries</th></tr></thead>
+    <tbody>
+    {% for status, n in summary.by_status.items() %}
+        <tr><td>{{ status }}</td><td>{{ n }}</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% else %}
+    <p>No replication entries yet.</p>
+{% endif %}
+
+<form method="POST" action="{{ url_for('replication_run') }}" style="margin-top:15px">
+    <button type="submit" class="btn btn-primary">Replicate pending entries now</button>
+    <a class="btn btn-edit" href="{{ url_for('replication_page', check=1) }}">Run consistency check</a>
+</form>
+
+{% if report %}
+<div class="panel">
+    <h3>Consistency check</h3>
+    <table>
+        <tbody>
+            <tr><th>Records in SQL</th><td>{{ report.sql_total }}</td></tr>
+            <tr><th>Records in NoSQL</th><td>{{ report.nosql_total }}</td></tr>
+            <tr><th>SQL only</th><td>{{ report.sql_only }}</td></tr>
+            <tr><th>NoSQL only</th><td>{{ report.nosql_only }}</td></tr>
+            <tr><th>In both</th><td>{{ report.both }}</td></tr>
+            <tr><th>In both and identical</th><td>{{ report.in_sync }}</td></tr>
+            <tr><th>In both but differing</th><td>{{ report.diverged }}</td></tr>
+            <tr><th>Pending outbox entries</th><td>{{ report.pending }}</td></tr>
+        </tbody>
+    </table>
+    {% if report.diverged and report.pending %}
+        <p class="muted">Differences may just be replication lag: {{ report.pending }} entries are still pending. Run replication, then check again.</p>
+    {% endif %}
+    {% if report.diverged_sample %}
+        <p class="muted">Sample of differing record IDs: {{ report.diverged_sample | join(', ') }}</p>
+    {% endif %}
+</div>
+{% endif %}
+
+<h3>Recent replication log</h3>
+{% if summary.recent %}
+<table>
+    <thead>
+        <tr><th>Seq</th><th>Record</th><th>From</th><th>To</th><th>Version</th><th>Status</th><th>Attempts</th><th>Error</th><th>Created</th></tr>
+    </thead>
+    <tbody>
+    {% for e in summary.recent %}
+        <tr>
+            <td>{{ e.seq }}</td><td>{{ e.record_id }}</td><td>{{ e.source }}</td><td>{{ e.target }}</td>
+            <td>{{ e.version }}</td><td>{{ e.status }}</td><td>{{ e.attempts }}</td><td>{{ e.last_error or '' }}</td>
+            <td>{{ e.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% endif %}
+{% endblock %}

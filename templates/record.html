@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Record {{ record_id }}{% endblock %}
+{% block heading %}Transaction {{ transaction_id }} (record {{ record_id }}){% endblock %}
+{% block content %}
+<p>
+    Editing the <span class="badge">{{ store.label }}</span> copy, version {{ version }}.
+    {% if replica %}
+        Also stored in <span class="badge badge-nosql">{{ other.label }}</span> (version {{ replica.version }}).
+        {% if diverged %}<span class="badge badge-warn">Copies differ, will be reconciled on next replication</span>{% else %}<span class="badge">In sync</span>{% endif %}
+    {% elif shared %}
+        <span class="badge badge-warn">{{ other.label }} is unreachable, so this change will be queued and shipped later</span>
+    {% else %}
+        <span class="muted">This record exists only in {{ store.label }}, so saves are not replicated.</span>
+    {% endif %}
+</p>
+<p><a class="btn btn-muted" href="{{ url_for('search_page') }}">&larr; Back to search</a></p>
+
+{% if error %}<div class="alert alert-error">{{ error }}</div>{% endif %}
+
+<form class="panel" method="POST" action="{{ url_for('record_update', record_id=record_id) }}">
+    <input type="hidden" name="store" value="{{ store_name }}">
+    <input type="hidden" name="version" value="{{ version }}">
+    <div class="grid">
+        {% for item in form_fields %}
+            {% set f = item.field %}
+            <div>
+                <label for="{{ f.name }}"><strong>{{ f.name.replace('_', ' ') }}:</strong></label>
+                {% if f.editable %}
+                    <input id="{{ f.name }}" type="{{ item.input_type }}" name="{{ f.name }}" value="{{ item.value }}"
+                           {% if item.input_type == 'number' %}step="{{ '1' if f.kind == 'int' else 'any' }}"{% endif %}
+                           {% if item.input_type == 'time' %}step="1"{% endif %}>
+                {% else %}
+                    <input id="{{ f.name }}" type="text" value="{{ item.value }}" disabled>
+                {% endif %}
+            </div>
+        {% endfor %}
+    </div>
+    <div class="row-buttons">
+        <button type="submit" class="btn btn-primary">Save Changes</button>
+        <a class="btn btn-muted" href="{{ url_for('search_page') }}">Cancel</a>
+    </div>
+</form>
+{% endblock %}

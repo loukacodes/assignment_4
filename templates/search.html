@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block content %}
+<form method="GET" action="{{ url_for('search_page') }}" class="inline-form">
+    <div class="grid">
+        <div>
+            <label for="q"><strong>Search:</strong></label>
+            <input id="q" type="text" name="q" value="{{ query }}" placeholder="Transaction ID, customer, product, country, city, promo code...">
+        </div>
+        <div>
+            <label for="scope"><strong>Where to search:</strong></label>
+            <select id="scope" name="scope" onchange="this.form.submit()">
+                {% for key, label in scopes.items() %}
+                    <option value="{{ key }}" {{ 'selected' if key == scope else '' }}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+    </div>
+    <button type="submit" class="btn btn-primary">Search</button>
+    <a class="btn btn-muted" href="{{ url_for('search_page') }}">Clear</a>
+</form>
+
+<p class="muted">
+    {{ total }} matching record{{ '' if total == 1 else 's' }} in {{ scopes[scope] }}
+    {% if total %}· page {{ page }} of {{ pages }}{% endif %}
+</p>
+
+{% if rows %}
+<table>
+    <thead>
+        <tr>
+            <th>Record</th>
+            <th>Transaction ID</th>
+            <th>Order Date</th>
+            <th>Customer</th>
+            <th>Product</th>
+            <th>Qty</th>
+            <th>Sales Amount</th>
+            <th>Stored in</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for row in rows %}
+        {% set v = row.data %}
+        <tr>
+            <td>{{ row.record_id }} <span class="muted">v{{ row.version }}</span></td>
+            <td>{{ v.Transaction_ID }}</td>
+            <td>{{ v.Order_Date or '' }}</td>
+            <td>{{ v.Customer_Name or '—' }}</td>
+            <td>{{ v.Product_Name or '—' }}</td>
+            <td>{{ v.Quantity if v.Quantity is not none else '' }}</td>
+            <td>{{ v.Sales_Amount if v.Sales_Amount is not none else '' }}</td>
+            <td>
+                {% if row.in_sql and row.in_nosql %}
+                    <span class="badge badge-both">Both</span>
+                {% elif row.in_sql %}
+                    <span class="badge">SQL</span>
+                {% else %}
+                    <span class="badge badge-nosql">NoSQL</span>
+                {% endif %}
+                {% if row.diverged %}<br><span class="badge badge-warn">Copies differ</span>{% endif %}
+            </td>
+            <td class="actions">
+                {% if row.in_sql %}
+                    <a class="btn btn-edit" href="{{ url_for('record_page', record_id=row.record_id, store='sql') }}">Edit in SQL</a>
+                {% endif %}
+                {% if row.in_nosql %}
+                    <a class="btn btn-edit" href="{{ url_for('record_page', record_id=row.record_id, store='nosql') }}">Edit in NoSQL</a>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<p class="pager">
+    {% if page > 1 %}<a href="{{ url_for('search_page', q=query, scope=scope, page=page-1) }}">&larr; Previous</a>{% endif %}
+    {% if page < pages %}<a href="{{ url_for('search_page', q=query, scope=scope, page=page+1) }}">Next &rarr;</a>{% endif %}
+</p>
+{% else %}
+    <p>No records match this search.</p>
+{% endif %}
+{% endblock %}

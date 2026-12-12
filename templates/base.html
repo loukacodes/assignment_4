@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Sales Transactions{% endblock %}</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { font-family: Arial, sans-serif; margin: 40px; background: #f5f5f5; color: #111; }
+        .container { max-width: 1100px; margin: auto; background: white; padding: 30px; border-radius: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
+        nav a { margin-right: 14px; color: #343a40; }
+        select, input { padding: 10px; margin: 6px 0 12px; width: 100%; border: 1px solid #d1d5da; border-radius: 4px; }
+        .inline-form input, .inline-form select { width: auto; margin: 0; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 20px; }
+        .grid .wide { grid-column: 1 / -1; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { border: 1px solid #e1e4e8; padding: 8px; text-align: left; vertical-align: middle; font-size: 0.92em; }
+        th { background-color: #e9ecef; color: #333; border-bottom: 2px solid #adb5bd; }
+        .panel { margin-top: 25px; background: #fdfdfd; padding: 20px; border-radius: 6px; border: 1px solid #eaecef; }
+        .badge { background: #e1ffd8; color: #155724; padding: 4px 8px; border-radius: 4px; font-size: 0.85em; }
+        .badge-nosql { background: #e2e8ff; color: #1e3a8a; }
+        .badge-both { background: #fff4d6; color: #7a5300; }
+        .badge-warn { background: #ffe0e0; color: #8a1c1c; }
+        .alert { background: #f1f3f5; color: #333; border: 1px solid #ced4da; padding: 10px; border-radius: 4px; margin: 15px 0; }
+        .alert-success { background: #e1ffd8; border-color: #a7d98f; }
+        .alert-error { background: #ffe0e0; border-color: #e5a5a5; }
+        .btn { display: inline-block; padding: 7px 13px; border: 1px solid #495057; border-radius: 4px; background: white; color: #343a40; font-weight: bold; cursor: pointer; text-decoration: none; font-size: 0.9em; }
+        .btn-primary { border-color: #343a40; color: #212529; }
+        .btn-primary:hover { background: #343a40; color: white; }
+        .btn-edit { border-color: #6c757d; color: #495057; }
+        .btn-edit:hover { background: #6c757d; color: white; }
+        .btn-muted { border-color: #adb5bd; color: #868e96; }
+        .btn-muted:hover { background: #adb5bd; color: white; }
+        .actions { white-space: nowrap; }
+        .actions .btn { margin-right: 4px; margin-bottom: 4px; }
+        .row-buttons { margin-top: 8px; }
+        .row-buttons .btn { margin-right: 6px; }
+        .muted { color: #6c757d; font-size: 0.9em; }
+        .pager a { margin-right: 10px; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h2>{% block heading %}Sales Transactions (SQL + NoSQL){% endblock %}</h2>
+    <nav>
+        <a href="{{ url_for('search_page') }}">Search</a>
+        <a href="{{ url_for('replication_page') }}">Replication</a>
+    </nav>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="alert alert-{{ 'success' if category == 'success' else ('error' if category == 'error' else 'info') }}">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+</div>
+</body>
+</html>
